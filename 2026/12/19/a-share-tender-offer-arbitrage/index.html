@@ -23,7 +23,11 @@
   </header>
   <main id="content"><article class="reading-shell">
   <header class="article-heading">
-    <a class="text-link back-link" href="/#posts">← 返回文章</a>
+    <div class="article-toolbar">
+      <a class="text-link back-link" href="/#posts">← 返回文章</a>
+      <button class="button button-outline article-copy" type="button" data-copy-wechat hidden>复制公众号正文</button>
+    </div>
+    <p class="article-copy-status" role="status" data-copy-status></p>
     <div class="article-meta">
       <time datetime="2026-12-18T22:54:00.000Z">2026.12.19</time>
       
@@ -32,7 +36,7 @@
     </div>
     <h1>A股要约套利攻略：先算剩下的股票能卖多少</h1>
   </header>
-  <div class="prose"><p><em>资料核对截至 2026 年 12 月 19 日。</em></p>
+  <div class="prose" data-copy-source="https://jaryoung.com/2026/12/19/a-share-tender-offer-arbitrage/"><p><em>资料核对截至 2026 年 12 月 19 日。</em></p>
 <p>建研院要约价 <strong>5.03 元</strong>，比要约最后一天的收盘价 <strong>4.59 元</strong>高了约 **9.6%**。如果以 4.59 元为成本，看起来有一笔差价可赚。但实际只收走了有效申报股份的 **35.36%**。剩下约三分之二的股票，复牌第一天就遇上了 <strong>4.13 元跌停</strong>。按这个价格测算余股卖出，整笔交易反而约亏 **3.09%**，还没扣税费。［<a target="_blank" rel="noopener" href="https://static.cninfo.com.cn/finalpage/2026-12-17/1225730244.PDF">要约结果</a>］［<a target="_blank" rel="noopener" href="https://m.nbd.com.cn/articles/2026-12-15/4679147.html">最后一天收盘价</a>］［<a target="_blank" rel="noopener" href="https://stock.stockstar.com/RB2026121700028598.shtml">复牌首日行情</a>］</p>
 <p>这是<strong>假设成本为 4.59 元</strong>的演算。换成我记下的 5.606 元，账就更难看了。这一笔最值得复盘的地方，是下单前该怎么把要约和余股放在一张表里算。</p>
 <h2 id="一、全面要约和部分要约，差在哪？"><a title="一、全面要约和部分要约，差在哪？" class="headerlink" href="#一、全面要约和部分要约，差在哪？"></a>一、全面要约和部分要约，差在哪？</h2><p>要约收购，就是收购人把价格、份额、期限和条件公开写清楚，由股东决定是否申报。常见的现金要约套利，是在二级市场以更低的价格买入，等要约成立后赚取差价。差价能兑现多少，取决于有多少股份能按要约价收走。</p>
@@ -163,6 +167,7 @@
 <p><strong>没有免费午餐。每次要约都是一次选择、一次博弈，安全垫留不够，放弃这笔交易反而更好。</strong></p>
 </div>
 </article>
+<script src="/notebook/copy-wechat.js" defer></script>
 </main>
   <footer class="site-footer">
     <div class="shell footer-inner">
