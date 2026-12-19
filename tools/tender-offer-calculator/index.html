@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A股要约套利安全垫计算器</title>
+  <link rel="icon" href="../../notebook/brand-mark.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ef;
+      --ink: #16231f;
+      --muted: #52645a;
+      --accent: #245746;
+      --edge: #d6ded7;
+      --surface: #fff;
+      --loss: #a43125;
+      --gain: #176044;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 62rem); margin: 2.75rem auto; }
+    h1 { margin: 0; letter-spacing: -.05em; font-size: clamp(1.65rem, 4.8vw, 2.6rem); }
+    h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+    p { margin: .35rem 0; }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .tool-nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-bottom: 1rem; font-size: .9rem; }
+    .tool-nav a { color: var(--accent); text-underline-offset: .25em; }
+    .card { background: var(--surface); border: 1px solid var(--edge); border-radius: 1rem; margin-top: 1.25rem; padding: 1.35rem; }
+    .fields, .metrics { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    label { display: block; font-weight: 600; }
+    input {
+      display: block; width: 100%; margin-top: .35rem; padding: .55rem .7rem;
+      border-radius: .5rem; border: 1px solid #9daea3; background: var(--surface);
+      color: inherit; font: inherit; font-variant-numeric: tabular-nums;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    [aria-invalid="true"] { border-color: var(--loss); }
+    .status { margin: .7rem 0 0; color: var(--loss); font-size: .9rem; }
+    .status:empty { margin: 0; }
+    .table-scroll { overflow: auto; }
+    table { width: 100%; min-width: 40rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .6rem .55rem; text-align: right; white-space: nowrap; }
+    thead { background: #e9efe9; }
+    tbody tr { border-bottom: 1px solid var(--edge); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody th { font-weight: 600; }
+    .loss { color: var(--loss); }
+    .gain { color: var(--gain); }
+    .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1rem 0 .35rem; }
+    .metrics div { background: #eff3ef; padding: .55rem .7rem; border-radius: .5rem; }
+    dt { color: var(--muted); font-size: .83rem; }
+    dd { margin: 0; font-size: 1.17rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .footnote { margin-top: .85rem; }
+    @media (max-width: 42rem) {
+      main { margin: 1.4rem auto; }
+      .card { padding: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="tool-nav" aria-label="工具导航">
+      <a href="../">← 免费工具</a>
+      <a href="../../2026/12/19/a-share-tender-offer-arbitrage/">阅读要约套利攻略</a>
+    </nav>
+    <header>
+      <h1>A股要约套利安全垫计算器</h1>
+      <p class="muted">输入每股价格，查看整仓回本所需的余股卖出价。</p>
+    </header>
+
+    <section class="card" aria-labelledby="price-title">
+      <h2 id="price-title">价格</h2>
+      <div class="fields">
+        <label>要约价格（元/股）
+          <input id="offer" type="number" inputmode="decimal" min="0" step="any" value="5.03" required>
+        </label>
+        <label>持仓成本价（元/股）
+          <input id="cost" type="number" inputmode="decimal" min="0" step="any" value="5.606" required>
+        </label>
+      </div>
+      <p class="status" id="price-status" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="table-title">
+      <h2 id="table-title">收购比例情景</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="收购比例情景表，可向右滚动">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">持仓成本价</th>
+              <th scope="col">收购比例</th>
+              <th scope="col">未被收购打和点</th>
+              <th scope="col">成本价卖出收益率</th>
+              <th scope="col">-10%卖出收益率</th>
+              <th scope="col">-20%卖出收益率</th>
+            </tr>
+          </thead>
+          <tbody id="scenarios"></tbody>
+        </table>
+      </div>
+      <p class="muted footnote">收购比例指整笔持仓中被收走的比例。三列收益率以余股分别按持仓成本的 100%、90%、80% 卖出计算。收购比例为 100% 时没有余股。打和点小于等于零时，单靠要约回款已覆盖成本。</p>
+    </section>
+
+    <section class="card" aria-labelledby="custom-title">
+      <h2 id="custom-title">自定义退出情景</h2>
+      <div class="fields">
+        <label>收购比例（%）
+          <input id="acceptance" type="number" inputmode="decimal" min="0" max="100" step="any" value="35.3561" required>
+        </label>
+        <label>余股卖出价（元/股）
+          <input id="exit-price" type="number" inputmode="decimal" min="0" step="any" value="4.13">
+        </label>
+      </div>
+      <p class="status" id="scenario-status" role="status"></p>
+      <dl class="metrics" aria-live="polite">
+        <div><dt>整体收益率</dt><dd id="net-return">—</dd></div>
+        <div><dt>加权回收（元/股）</dt><dd id="proceeds">—</dd></div>
+        <div><dt>余股打和点（元/股）</dt><dd id="break-even">—</dd></div>
+      </dl>
+      <p class="muted footnote">预填建研院复盘情景。加权回收也就是这一情景下税费前的最高打和买入价。全表假设要约按约交割，未计税费、资金占用和零碎股处理。</p>
+    </section>
+  </main>
+  <script>
+    const offer = document.getElementById('offer')
+    const cost = document.getElementById('cost')
+    const acceptance = document.getElementById('acceptance')
+    const exitPrice = document.getElementById('exit-price')
+    const scenarios = document.getElementById('scenarios')
+    const priceStatus = document.getElementById('price-status')
+    const scenarioStatus = document.getElementById('scenario-status')
+    const netReturn = document.getElementById('net-return')
+    const proceeds = document.getElementById('proceeds')
+    const breakEven = document.getElementById('break-even')
+    const priceFormat = new Intl.NumberFormat('zh-CN', {
+      minimumFractionDigits: 3,
+      maximumFractionDigits: 3
+    })
+    const returnFormat = new Intl.NumberFormat('zh-CN', {
+      style: 'percent',
+      signDisplay: 'exceptZero',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })
+
+    function recovery(offerPrice, share, salePrice) {
+      return share * offerPrice + (1 - share) * salePrice
+    }
+
+    function breakEvenPrice(offerPrice, holdingCost, share) {
+      return share === 1 ? '—' : priceFormat.format((holdingCost - share * offerPrice) / (1 - share))
+    }
+
+    function showReturn(element, value) {
+      element.textContent = returnFormat.format(value)
+      element.className = value >= 0.00005 ? 'gain' : value <= -0.00005 ? 'loss' : ''
+    }
+
+    function render() {
+      const offerPrice = offer.valueAsNumber
+      const holdingCost = cost.valueAsNumber
+      const offerValid = Number.isFinite(offerPrice) && offerPrice > 0
+      const costValid = Number.isFinite(holdingCost) && holdingCost > 0
+      offer.setAttribute('aria-invalid', String(!offerValid))
+      cost.setAttribute('aria-invalid', String(!costValid))
+      priceStatus.textContent = offerValid && costValid ? '' : '请填写大于零的要约价格和持仓成本价。'
+      scenarios.replaceChildren()
+      netReturn.textContent = '—'
+      netReturn.className = ''
+      proceeds.textContent = '—'
+      breakEven.textContent = '—'
+      if (offerValid && costValid) {
+        for (let percentage = 30; percentage <= 100; percentage += 10) {
+          const share = percentage / 100
+          const row = scenarios.insertRow()
+          row.insertCell().textContent = priceFormat.format(holdingCost)
+          const rowLabel = document.createElement('th')
+          rowLabel.scope = 'row'
+          rowLabel.textContent = percentage + '%'
+          row.append(rowLabel)
+          row.insertCell().textContent = breakEvenPrice(offerPrice, holdingCost, share)
+          for (const saleFraction of [1, 0.9, 0.8]) {
+            const value = recovery(offerPrice, share, holdingCost * saleFraction) / holdingCost - 1
+            showReturn(row.insertCell(), value)
+          }
+        }
+      }
+
+      const percentage = acceptance.valueAsNumber
+      const shareValid = percentage >= 0 && percentage <= 100
+      const salePrice = exitPrice.valueAsNumber
+      const saleValid = percentage === 100 || (Number.isFinite(salePrice) && salePrice >= 0)
+      acceptance.setAttribute('aria-invalid', String(!shareValid))
+      exitPrice.setAttribute('aria-invalid', String(!saleValid))
+      scenarioStatus.textContent = ''
+      if (!shareValid) scenarioStatus.textContent = '收购比例须在 0% 到 100% 之间。'
+      else if (!saleValid) scenarioStatus.textContent = '请填写大于或等于零的余股卖出价。'
+      if (!offerValid || !costValid || !shareValid) return
+
+      const share = percentage / 100
+      breakEven.textContent = breakEvenPrice(offerPrice, holdingCost, share)
+      if (!saleValid) return
+      const recovered = recovery(offerPrice, share, share === 1 ? 0 : salePrice)
+      proceeds.textContent = priceFormat.format(recovered)
+      showReturn(netReturn, recovered / holdingCost - 1)
+    }
+
+    for (const input of [offer, cost, acceptance, exitPrice]) {
+      input.addEventListener('input', render)
+    }
+    render()
+  </script>
+</body>
+</html>
