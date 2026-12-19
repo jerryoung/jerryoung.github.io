@@ -119,7 +119,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hero h1 { font-size: clamp(44px, 11vw, 62px); }
   .hero p { margin: 15px 0 17px; }
   .hero-image { min-height: 0; aspect-ratio: 1.65; }
-  .desktop-break { display: none; }
   .section-heading h1, .section-heading h2 { font-size: 27px; }
   .post-row { grid-template-columns: 1fr 23px; gap: 4px 12px; padding: 18px 0; }
   .post-row time { grid-area: 1 / 1; }
