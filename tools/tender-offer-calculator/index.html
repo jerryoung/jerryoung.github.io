@@ -30,6 +30,10 @@
     .muted { color: var(--muted); font-size: .9rem; }
     .tool-nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-bottom: 1rem; font-size: .9rem; }
     .tool-nav a { color: var(--accent); text-underline-offset: .25em; }
+    .share-qr { margin-top: .85rem; }
+    .share-qr summary { width: fit-content; color: var(--accent); cursor: pointer; font-size: .9rem; font-weight: 600; }
+    .share-qr figure { width: fit-content; margin: .65rem 0 0; padding: .65rem; border: 1px solid var(--edge); border-radius: .75rem; background: var(--surface); text-align: center; }
+    .share-qr img { display: block; max-width: 100%; height: auto; }
     .card { background: var(--surface); border: 1px solid var(--edge); border-radius: 1rem; margin-top: 1.25rem; padding: 1.35rem; }
     .fields, .metrics { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     label { display: block; font-weight: 600; }
@@ -71,6 +75,13 @@
     <header>
       <h1>A股要约套利安全垫计算器</h1>
       <p class="muted">输入每股价格，查看整仓回本所需的余股卖出价。</p>
+      <details class="share-qr">
+        <summary>分享二维码</summary>
+        <figure>
+          <img src="qr.png" alt="安全垫计算器的分享二维码" width="180" height="180">
+          <figcaption class="muted">扫码打开计算器</figcaption>
+        </figure>
+      </details>
     </header>
 
     <section class="card" aria-labelledby="price-title">

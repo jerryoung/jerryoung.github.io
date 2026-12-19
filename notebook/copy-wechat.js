@@ -15,6 +15,9 @@ const styles = {
   blockquote: 'margin:1em 0;padding:.6em .9em;border-left:3px solid #788e6c;background:#f0f2eb',
   'blockquote p:last-child': 'margin-bottom:0',
   img: 'display:block;max-width:100%;height:auto;margin:1em auto',
+  '.tool-qr': 'margin:1.4em 0;text-align:center',
+  '.tool-qr img': 'width:180px;margin:0 auto .5em',
+  '.tool-qr figcaption': 'color:#525b4d;font-size:14px;line-height:1.65',
   table: 'width:100%;border-collapse:collapse;margin:1em 0;font-size:13px;line-height:1.55',
   'th, td': 'padding:5px;border:1px solid #d4dbcd;overflow-wrap:anywhere',
   th: 'background:#ebefe5;font-weight:700',
@@ -110,7 +113,7 @@ function clipboardHtml(body) {
 function clipboardText(body) {
   const copy = body.cloneNode(true);
   copy.querySelectorAll('br').forEach(element => element.replaceWith('\n'));
-  copy.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, pre, tr').forEach(element => element.after('\n'));
+  copy.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, pre, tr, figcaption').forEach(element => element.after('\n'));
   copy.querySelectorAll('th:not(:last-child), td:not(:last-child)').forEach(element => element.after('\t'));
   return copy.textContent.replace(/\n(?:[ \t]*\n){2,}/g, '\n\n').trim();
 }

@@ -80,6 +80,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose a { color: var(--green-deep); text-decoration: underline; text-underline-offset: .22em; }
 .prose img { max-width: 100%; height: auto; border-radius: 3px; }
+.prose .tool-qr { width: fit-content; max-width: 100%; margin: 1.3em auto; padding: 14px 18px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); text-align: center; }
+.prose .tool-qr img { display: block; margin: 0 auto 6px; }
+.prose .tool-qr figcaption { color: var(--muted); font-size: 14px; }
 .prose blockquote { margin: 1.3em 0; padding: .2rem 1.15rem; border-left: 3px solid #9da989; background: #efefe6; color: var(--muted); }
 .prose hr { border: 0; border-top: 1px solid var(--line); }
 .prose pre, .prose .highlight { max-width: 100%; overflow: auto; margin: 1.2em 0; padding: .9rem 1rem; border-radius: 4px; background: #eaece2; }
